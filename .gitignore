@@ -1,0 +1,8 @@
+# 인사 데이터는 절대 커밋하지 않습니다
+*.xlsx
+*.xlsm
+*.xls
+*.csv
+~$*
+.DS_Store
+Thumbs.db

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:,">
-<title>HR 대시보드 · 통로이미지</title>
+<title>HR 대시보드</title>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <script src="vendor/chart.umd.min.js"></script>
 <style>
@@ -168,6 +168,7 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;}
 .content{padding:22px 28px 28px 28px;flex:1;}
 .copyright{padding:14px 28px 22px 28px;text-align:center;font-size:12px;color:var(--text-3,#9aa0b4);}
 .view{display:none;}
+body.no-data .view{display:none !important;} /* 파일을 불러오기 전에는 빈 차트 틀을 숨김 */
 .view.active{display:block;animation:fadein .18s ease;}
 @keyframes fadein{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
 
@@ -285,7 +286,7 @@ table.data-table tbody tr:last-child td{border-bottom:none;}
 }
 </style>
 </head>
-<body>
+<body class="no-data">
 <div class="app">
 
   <!-- ================= SIDEBAR ================= -->
@@ -397,7 +398,6 @@ table.data-table tbody tr:last-child td{border-bottom:none;}
         </div>
         <div class="note-box" id="fsapi-note">
           크롬·엣지에서는 엑셀에서 워크북을 수정·저장한 뒤 &laquo;새로고침&raquo;만 누르면 같은 파일을 다시 읽고, 다음 방문 때도 버튼 한 번으로 같은 파일을 다시 엽니다.
-          매달 새 파일(예: <code>&#9733;인사관리대장_261001</code>)로 바뀌면 &laquo;파일 선택&raquo;으로 새 파일을 한 번 골라주세요.
         </div>
       </div>
 
@@ -1244,6 +1244,7 @@ function updateFileMeta(){
   }
   $('#btn-refresh').disabled = !(state.fileHandle || state.wb || state.usingSample);
   $('#empty-state').style.display = (state.wb || state.usingSample) ? 'none' : '';
+  document.body.classList.toggle('no-data', !(state.wb || state.usingSample));
   if(state.wb || state.usingSample){ const rc=$('#reconnect-state'); if(rc) rc.style.display='none'; }
   $('#global-filter-bar').style.display = (state.wb || state.usingSample) ? '' : 'none';
 

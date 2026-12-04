@@ -1460,17 +1460,33 @@ function renderDashboard(){
 
   // 사업부별 인원(보라 막대)/평균연봉(주황 선) (임원은 정식 사업부 소속이 아닌 경우가 많아 제외)
   const byDiv = groupDivision(general);
+  // 두 축의 눈금선을 맞춘다: 눈금 구간 수(5)를 같게 하고, 평균연봉 축은 3,500만원(=인원 0)에서 시작
+  const SAL_BASE = 35000000, SAL_STEP_UNIT = 5000000;
+  const divMaxCount = Math.max(1, ...byDiv.map(d=>d.count||0));
+  const divSals = byDiv.map(d=>d.avgSalary).filter(v=>v!=null && !isNaN(v));
+  const cntRaw = divMaxCount / 6;   // 눈금 구간은 최대 6개
+  const cntMag = Math.pow(10, Math.floor(Math.log10(cntRaw)));
+  const cntStep = Math.max(1, [1,2,5,10].map(m=>m*cntMag).find(v=>v>=cntRaw));
+  const DIV_TICKS = Math.max(4, Math.ceil(divMaxCount / cntStep));   // 눈금 구간 수 (두 축 공통)
+  const salMin = divSals.length ? Math.min(SAL_BASE, Math.floor(Math.min(...divSals)/SAL_STEP_UNIT)*SAL_STEP_UNIT) : SAL_BASE;
+  const salMax = divSals.length ? Math.max(...divSals) : SAL_BASE + SAL_STEP_UNIT*DIV_TICKS;
+  const salStep = Math.max(SAL_STEP_UNIT, Math.ceil((salMax - salMin) / DIV_TICKS / SAL_STEP_UNIT) * SAL_STEP_UNIT);
+  const fmtMan = v => Math.round(v/10000).toLocaleString('ko-KR');
   makeChart('chart-division', {
     data:{
       labels: byDiv.map(d=>d.division),
       datasets:[
         {type:'bar', label:'인원(명)', data:byDiv.map(d=>d.count), backgroundColor:'#7C5CFC', yAxisID:'y1', borderRadius:5, order:2},
-        {type:'line', label:'평균연봉(원)', data:byDiv.map(d=>d.avgSalary), borderColor:'#E8A33D', backgroundColor:'#E8A33D', yAxisID:'y2', tension:.3, pointRadius:3, order:1}
+        {type:'line', label:'평균연봉(만원)', data:byDiv.map(d=>d.avgSalary), borderColor:'#E8A33D', backgroundColor:'#E8A33D', yAxisID:'y2', tension:.3, pointRadius:3, order:1}
       ]
     },
     options:{ responsive:true, maintainAspectRatio:false, interaction:{mode:'index',intersect:false},
-      scales:{ y1:{position:'left', beginAtZero:true, grid:{color:'#F1EFF9'}, ticks:{precision:0}}, y2:{position:'right', grid:{drawOnChartArea:false}, ticks:{callback:v=>fmtWon(v)}} },
-      plugins:{legend:{position:'bottom'}} }
+      scales:{
+        y1:{position:'left', min:0, max:cntStep*DIV_TICKS, grid:{color:'#F1EFF9'}, ticks:{stepSize:cntStep, precision:0}},
+        y2:{position:'right', min:salMin, max:salMin+salStep*DIV_TICKS, grid:{drawOnChartArea:false}, ticks:{stepSize:salStep, callback:v=>fmtMan(v)+'만'}}
+      },
+      plugins:{legend:{position:'bottom'},
+        tooltip:{ callbacks:{ label:(ctx)=> ctx.dataset.yAxisID==='y2' ? `${ctx.dataset.label.replace('(만원)','')}: ${fmtMan(ctx.parsed.y)}만원` : `${ctx.dataset.label.replace('(명)','')}: ${ctx.parsed.y}명` } } } }
   });
 
   // 성별 구성 / 보직자 구성 — 서로 다른 기준이라 별도 도넛으로 분리 (색인 혼용 방지)

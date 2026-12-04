@@ -1534,9 +1534,9 @@ function renderDashboard(){
       execNote.id = 'div-exec-note';
       execNote.className = 'table-meta';
       execNote.style.marginTop = '8px';
-      $('#tbl-division-summary').insertAdjacentElement('afterend', execNote);
+      $('#tbl-division-summary').closest('.table-wrap').insertAdjacentElement('afterend', execNote);  // 표 밖(카드 안)에 표시
     }
-    execNote.textContent = '  ※ 임원은 사업부 통계에서 제외됩니다.';
+    execNote.textContent = '※ 임원은 사업부 통계에서 제외됩니다.';
   } else if(execNote){
     execNote.remove();
   }
